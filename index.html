@@ -1046,6 +1046,39 @@
     }
 
 
+    .book-area {
+      flex-direction: column;
+      gap: 16px;
+      margin: 0;
+    }
+
+    .edition-note {
+      position: relative;
+      z-index: 2;
+      max-width: 100%;
+      padding: 6px 12px;
+      border-radius: 12px;
+      background: #fffdf8;
+      color: #234541;
+      font-size: 15px;
+      line-height: 1.4;
+      text-align: center;
+    }
+
+    .edition-note strong {
+      display: block;
+    }
+
+    @media (max-width: 760px) {
+      .book-area {
+        gap: 12px;
+      }
+
+      .edition-note {
+        font-size: 14px;
+      }
+    }
+
   </style>
 
 </head>
@@ -1064,20 +1097,7 @@
            PORTADA
            ================================================== -->
 
-      <div class="book-area">
-
-
-        <!--
-
-          La portada debe estar
-          en el mismo directorio
-          con el nombre:
-
-          portada-tham.jpg
-
-        -->
-
-
+      <figure class="book-area">
         <img
 
           src="portada-tham-tren.jpg"
@@ -1087,9 +1107,11 @@
           class="book-cover"
 
         >
-
-
-      </div>
+        <figcaption class="edition-note">
+          <strong>Nueva edición</strong>
+          Texto revisado y nueva portada
+        </figcaption>
+      </figure>
 
 
 
