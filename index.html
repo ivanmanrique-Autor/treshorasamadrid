@@ -1103,6 +1103,22 @@
       .kindle-note { font-size: 12px; }
       .epub-option summary { width: fit-content; margin-inline: auto; }
     }
+
+    .previous-cover {
+      display: flex; align-items: center; gap: 12px;
+      margin: 14px 0 0; padding: 12px 0 0;
+      border-top: 1px solid #dce4d6; color: #365551;
+      text-align: left; font-size: 13px; line-height: 1.4;
+    }
+    .previous-cover img {
+      display: block; flex: none; width: 48px; height: 72px;
+      object-fit: contain; border-radius: 3px;
+    }
+    .previous-cover strong, .previous-cover span { display: block; }
+    .previous-cover strong { margin-bottom: 2px; color: #183f40; }
+    @media (max-width: 760px) {
+      .previous-cover { max-width: 330px; margin-inline: auto; }
+    }
   </style>
 
 </head>
@@ -1265,6 +1281,11 @@
 
 
         </details>
+
+        <figure class="previous-cover">
+          <img src="portada-tham-tren.jpg" width="48" height="72" loading="lazy" decoding="async" alt="Portada anterior de Tres horas a Madrid">
+          <figcaption><strong>¿Te suena esta portada?</strong><span>Es el mismo libro, ahora con el texto revisado y nueva portada.</span></figcaption>
+        </figure>
 
         <div class="footer">
 
