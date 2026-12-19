@@ -14,7 +14,7 @@
 
   <meta
     name="description"
-    content="Recibe gratis Tres horas a Madrid, de Iván Manrique, en formato EPUB."
+    content="Tres horas a Madrid, de Iván Manrique. Gratis en Kindle o en EPUB por correo."
   >
 
 
@@ -1079,6 +1079,30 @@
       }
     }
 
+
+    .kindle-options { margin: 0 0 14px; }
+    .kindle-cta {
+      display: flex; align-items: center; justify-content: center; gap: .55rem;
+      width: 100%; padding: 16px 14px; border-radius: 12px;
+      background: #245c5c; color: #fff; font-size: clamp(17px, 3.4vw, 21px);
+      line-height: 1.25; font-weight: 750; text-align: center; text-decoration: none;
+    }
+    .kindle-cta:hover { background: #183f40; }
+    .kindle-cta:focus-visible, .epub-option summary:focus-visible {
+      outline: 3px solid #ad5035; outline-offset: 3px;
+    }
+    .kindle-note { margin: 7px 0 0; color: #365551; font-size: 13px; line-height: 1.4; }
+    .epub-option summary {
+      cursor: pointer; color: #245c5c; font-size: 14px; font-weight: 650;
+      padding: 10px 0; min-height: 44px; text-underline-offset: .2em;
+    }
+    .epub-option summary:hover { text-decoration: underline; }
+    .epub-option[open] .form-box { margin-top: 5px; }
+    @media (max-width: 760px) {
+      .kindle-options { margin: 0 auto 10px; max-width: 420px; }
+      .kindle-note { font-size: 12px; }
+      .epub-option summary { width: fit-content; margin-inline: auto; }
+    }
   </style>
 
 </head>
@@ -1147,13 +1171,10 @@
         </p>
 
 
-        <p class="gift">
-
-          <strong>Lee gratis la novela completa.</strong>
-
-          La recibirás por correo en formato EPUB.
-
-        </p>
+        <div class="kindle-options">
+          <a id="kindleLink" class="kindle-cta" href="https://www.amazon.es/dp/B0GS6G7KSM">Gratis en Kindle · 0 € <span aria-hidden="true">↗</span></a>
+          <p class="kindle-note">En Amazon España, sin Kindle Unlimited. Comprueba que ponga <strong>0,00 €</strong> antes de confirmar.</p>
+        </div>
 
 
         <div class="line"></div>
@@ -1165,12 +1186,14 @@
              ================================================== -->
 
 
-        <div class="form-box">
+        <details id="epubOption" class="epub-option">
+          <summary>No tengo Kindle</summary>
+          <div class="form-box">
 
 
           <div class="form-title">
 
-            ¿Dónde quieres recibirla?
+            Recibe gratis el EPUB por correo
 
           </div>
 
@@ -1241,6 +1264,8 @@
 
 
 
+        </details>
+
         <div class="footer">
 
           © Iván Manrique · Tres horas a Madrid
@@ -1283,6 +1308,45 @@
        ELEMENTOS
        ===================================================== */
 
+
+    // Only the event name and (for a quick switch) elapsed seconds are sent.
+    // The local timestamp has no visitor ID and expires after two minutes.
+    const kindleLink = document.getElementById("kindleLink");
+    const epubOption = document.getElementById("epubOption");
+    const marker = "tham:kindle-click";
+    const quickWindow = 120000;
+    let lastKindle = 0;
+    function recordClick(name, seconds) {
+      const body = new URLSearchParams({action: "trackTHAM", event: name});
+      if (seconds !== undefined) body.set("seconds", String(seconds));
+      if (location.hostname !== "treshorasamadrid.vercel.app") body.set("test", "1");
+      try { if (navigator.sendBeacon(APPS_SCRIPT_URL, body)) return; } catch (_) {}
+      fetch(APPS_SCRIPT_URL, {method: "POST", body, mode: "no-cors", keepalive: true}).catch(() => {});
+    }
+    function clickedKindle() {
+      lastKindle = Date.now();
+      try { sessionStorage.setItem(marker, String(lastKindle)); } catch (_) {}
+      recordClick("abrir_kindle");
+    }
+    kindleLink.addEventListener("click", clickedKindle);
+    kindleLink.addEventListener("auxclick", (event) => {
+      if (event.button === 1) clickedKindle();
+    });
+    epubOption.addEventListener("toggle", () => {
+      if (!epubOption.open) return;
+      let timestamp = lastKindle;
+      try {
+        timestamp = Number(sessionStorage.getItem(marker)) || timestamp;
+        sessionStorage.removeItem(marker);
+      } catch (_) {}
+      lastKindle = 0;
+      const elapsed = Date.now() - timestamp;
+      if (timestamp && elapsed >= 0 && elapsed <= quickWindow) {
+        recordClick("epub_tras_kindle", Math.floor(elapsed / 1000));
+      } else {
+        recordClick("abrir_epub");
+      }
+    });
 
     const form =
       document.getElementById(
